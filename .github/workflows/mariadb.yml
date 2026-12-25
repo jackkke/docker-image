@@ -124,7 +124,7 @@ jobs:
           tags: jackkke/pangu-mariadb:${{ matrix.version }},jackkke/pangu-mariadb:${{ matrix.major }}
           file: Dockerfile
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: mariadb-${{ matrix.version }}
           name: MariaDB ${{ matrix.version }} Image Released
