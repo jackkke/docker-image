@@ -1,18 +1,34 @@
 #!/bin/sh
-TASK=${1:-war}
+set -eu
 
-debug=""
-[ "${GRADLE_INFO:-false}" = "true" ] && debug="$debug --info"
-[ "${GRADLE_STACKTRACE:-true}" = "true" ] && debug="$debug --stacktrace"
+if [ "$#" -eq 0 ]; then
+    set -- war
+fi
 
-case "$TASK" in
-  war) GRADLE_TASK=":pangu:pangu-webres:war ${debug}" ;;
-  oem) GRADLE_TASK="assemblePainting ${debug}" ;;
-  ddl) GRADLE_TASK=":pangu:compileDDL ${debug}" ;;
-  *) exec gradle "$@";;
+task=$1
+shift
+
+case "$task" in
+  war) set -- :pangu:pangu-webres:war "$@" ;;
+  oem) set -- assemblePainting "$@" ;;
+  ddl) set -- :pangu:compileDDL "$@" ;;
+  *) exec gradle "$task" "$@" ;;
 esac
-shift 1
-ARGS="$GRADLE_TASK"
-[ "${CLEAN:-true}" = "true" ] && ARGS="clean $ARGS"
-[ -n "$ARTIFACTORY_HOST" ] && ARGS="$ARGS -Partifactory_host=$ARTIFACTORY_HOST"
-exec gradle $ARGS "$@"
+
+if [ "${CLEAN:-true}" = "true" ]; then
+    set -- clean "$@"
+fi
+
+if [ "${GRADLE_STACKTRACE:-true}" = "true" ]; then
+    set -- --stacktrace "$@"
+fi
+
+if [ "${GRADLE_INFO:-false}" = "true" ]; then
+    set -- --info "$@"
+fi
+
+if [ -n "${ARTIFACTORY_HOST:-}" ]; then
+    set -- "$@" "-Partifactory_host=${ARTIFACTORY_HOST}"
+fi
+
+exec gradle "$@"

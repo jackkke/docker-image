@@ -1,4 +1,13 @@
+// 默认开启内网仓库重定向；设置环境变量 REDIRECT_MAVEN_REPOS=false 可关闭
+def isRedirectEnabled() {
+    def value = System.getenv('REDIRECT_MAVEN_REPOS')
+    return value == null || !value.trim().equalsIgnoreCase('false')
+}
+
 def redirectRepo(repo) {
+    if (!isRedirectEnabled()) {
+        return
+    }
     if (repo instanceof MavenArtifactRepository) {
         String url = repo.url.toString()
         if (url.contains('maven.aliyun.com') || url.contains('plugins.gradle.org')) {
@@ -18,4 +27,8 @@ RepositoryHandler.metaClass.maven = { Closure closure ->
     def repo = oldMavenMethod.invoke(delegate, closure)
     redirectRepo(repo)
     return repo
+}
+
+if (!isRedirectEnabled()) {
+    println "Maven repository redirect disabled (REDIRECT_MAVEN_REPOS=false)"
 }
