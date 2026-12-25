@@ -1,4 +1,4 @@
-ARG VERSION=7.6.6-zulu-8u492-jdk
+ARG VERSION=7.1
 FROM jackkke/gradle:${VERSION}
 
 WORKDIR /pangu-umbrella

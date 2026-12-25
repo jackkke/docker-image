@@ -54,12 +54,21 @@ docker buildx build --build-arg NODE_VERSION=26.13.1-alpine --build-arg PNPM_VER
 ## 构建 盘古 gradle
 
 ```shell
-docker buildx build --build-arg ZULU_VERSION=8u492-jdk --build-arg GRADLE_VERSION=7.6.6 --platform linux/arm64,linux/amd64 -t jackkke/gradle:7.6.6-zulu-8u492-jdk-260701 -f pangu-gradle/Dockerfile-ubuntu --push ./pangu-gradle
-docker buildx build --build-arg ZULU_VERSION=8u492-jdk --build-arg GRADLE_VERSION=7.6.6 --platform linux/arm64,linux/amd64 -t jackkke/gradle:7.6.6-zulu-8u492-jdk-260701-alpine -f pangu-gradle/Dockerfile-alpine --push ./pangu-gradle
+docker buildx build --build-arg ZULU_VERSION=8 --build-arg GRADLE_VERSION=7.1 --platform linux/arm64,linux/amd64 -t jackkke/gradle:7.1 -t jackkke/gradle:7.1-261225 -f pangu-gradle/Dockerfile-ubuntu --push ./pangu-gradle
+docker buildx build --build-arg ZULU_VERSION=8 --build-arg GRADLE_VERSION=7.1 --platform linux/arm64,linux/amd64 -t jackkke/gradle:7.1-alpine -t jackkke/gradle:7.1-alpine-261225 -f pangu-gradle/Dockerfile-alpine --push ./pangu-gradle
 
-docker buildx build --build-arg VERSION=7.6.6-zulu-8u492-jdk-260701-alpine --platform linux/arm64,linux/amd64 -t jackkke/pangu-gradle:7.6.6-260929-alpine -f pangu-gradle/Dockerfile --push ./pangu-gradle
-docker buildx build --build-arg VERSION=7.6.6-zulu-8u492-jdk-260701 --platform linux/arm64,linux/amd64 -t jackkke/pangu-gradle:7.6.6-260929 -f pangu-gradle/Dockerfile --push ./pangu-gradle
+docker buildx build --build-arg VERSION=7.1 --platform linux/arm64,linux/amd64 -t jackkke/pangu-gradle:7.1-261225 -f pangu-gradle/Dockerfile --push ./pangu-gradle
+docker buildx build --build-arg VERSION=7.1-alpine --platform linux/arm64,linux/amd64 -t jackkke/pangu-gradle:7.1-261225-alpine -f pangu-gradle/Dockerfile --push ./pangu-gradle
 ```
+
+两个基础镜像的 `ZULU_VERSION` 都默认 `8`，默认 Gradle 版本为 `7.1`。Dockerfile 会分别拼成 `azul-zulu:${ZULU_VERSION}-jdk`（Debian）和 `azul-zulu:${ZULU_VERSION}-jdk-alpine`（Alpine）。后续切换 JDK 时只需把 `ZULU_VERSION` 改为 `17`、`21` 等。每次构建基础镜像会同时推送不带日期的标签和带日期后缀的标签：Debian 为 `7.1` / `7.1-261225`，Alpine 为 `7.1-alpine` / `7.1-alpine-261225`。
+
+盘古镜像的 `Dockerfile` 默认使用 `VERSION=7.1`，Alpine 版传 `VERSION=7.1-alpine` 即可。盘古镜像标签沿用 README 原来的规则：Debian 为 `7.1-261225`，Alpine 为 `7.1-261225-alpine`。
+
+GitHub Actions 中提供两个手动工作流，日期后缀都自动使用东八区当天的 `YYMMDD`：
+
+- **Publish Gradle Base Image To DockerHub**（`.github/workflows/gradle-base.yml`）：填写 Gradle 版本、Zulu JDK 主版本和构建平台，用相同的 `ZULU_VERSION` 构建 `jackkke/gradle` 的 Debian、Alpine 基础镜像。
+- **Publish Pangu Gradle Image To DockerHub**（`.github/workflows/pangu-gradle.yml`）：填写 Gradle 版本和构建平台，先从 `jackkke/gradle:${Gradle版本}`、`jackkke/gradle:${Gradle版本}-alpine` 拉取基础镜像，再构建实际的 `jackkke/pangu-gradle` 镜像。需要先运行一次 `gradle-base` 工作流。
 
 
 ## 构建 chat2db alpine
