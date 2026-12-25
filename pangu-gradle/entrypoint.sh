@@ -4,7 +4,6 @@ TASK=${1:-war}
 debug=""
 [ "${GRADLE_INFO:-false}" = "true" ] && debug="$debug --info"
 [ "${GRADLE_STACKTRACE:-true}" = "true" ] && debug="$debug --stacktrace"
-export GRADLE_OPTS="$GRADLE_OPTS -Dorg.gradle.caching=true -Dorg.gradle.parallel=true -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false"
 
 case "$TASK" in
   war) GRADLE_TASK=":pangu:pangu-webres:war ${debug}" ;;
